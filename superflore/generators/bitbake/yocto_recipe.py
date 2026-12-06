@@ -57,6 +57,7 @@ yocto_releases = {
     'whinlatter': '5.3',
     'wrynose': '6.0',
     'blacksail': '6.1',
+    'garburn': '6.2',
 }
 
 
@@ -536,6 +537,20 @@ class yoctoRecipe(object):
             return yocto_releases[release]
         else:
             return None
+
+    @staticmethod
+    def get_recipes_dir(release):
+        """
+        Return the name of the directory holding the generated recipes.
+
+        Starting with garburn (and on master, i.e. when no Yocto release
+        is given) the directory is named 'recipes-generated', older
+        releases use 'generated-recipes'.
+        """
+        if release and Version(yoctoRecipe._get_yocto_version(release)) < \
+                Version(yocto_releases['garburn']):
+            return 'generated-recipes'
+        return 'recipes-generated'
 
     @staticmethod
     def _get_ros_version(distro):

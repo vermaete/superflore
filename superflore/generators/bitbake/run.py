@@ -157,7 +157,8 @@ def main():
                 regen_dict = dict()
                 regen_dict[args.ros_distro] = args.only
                 delta = "Regenerated: '%s'\n" % args.only
-                overlay.add_generated_files(args.ros_distro)
+                overlay.add_generated_files(
+                    args.ros_distro, args.yocto_release)
                 commit_msg = '\n'.join([get_pr_text(
                     comment=title + '\n' + pr_comment.replace(
                         '**superflore**', 'superflore'),
@@ -171,7 +172,7 @@ def main():
                 ok('Successfully synchronized repositories!')
                 sys.exit(0)
 
-            overlay.clean_ros_recipe_dirs(args.ros_distro)
+            overlay.clean_ros_recipe_dirs(args.ros_distro, args.yocto_release)
             for adistro in selected_targets:
                 yoctoRecipe.reset()
                 distro = get_distro(adistro)
@@ -202,7 +203,8 @@ def main():
                 yoctoRecipe.generate_rosdep_resolve(_repo, args.ros_distro)
                 yoctoRecipe.generate_newer_platform_components(
                     _repo, args.ros_distro)
-                overlay.add_generated_files(args.ros_distro)
+                overlay.add_generated_files(
+                    args.ros_distro, args.yocto_release)
 
         num_changes = 0
         for distro_name in total_changes:

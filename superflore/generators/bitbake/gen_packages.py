@@ -50,32 +50,26 @@ def regenerate_pkg(
         rosdistro.release_packages[pkg].repository_name)
     recipe = yoctoRecipe.convert_to_oe_name(pkg)
     # check for an existing recipe which was removed by clean_ros_recipe_dirs
-    prefix = 'meta-ros{0}-{1}/generated-recipes/*/{2}_*.bb'.format(
+    recipes_dir = yoctoRecipe.get_recipes_dir(yocto_release)
+    prefix = 'meta-ros{0}-{1}/{2}/*/{3}_*.bb'.format(
         yoctoRecipe._get_ros_version(rosdistro.name),
         rosdistro.name,
+        recipes_dir,
         recipe
     )
     existing = overlay.repo.git.status('--porcelain', '--', prefix)
     if existing:
         # The git status --porcelain output will look like this:
-        # D  meta-ros2-eloquent/generated-recipes/variants/ros-base_0.8.3-1.bb
+        # D  meta-ros2-eloquent/recipes-generated/variants/ros-base_0.8.3-1.bb
         # we want just the path with filename
         if len(existing.split('\n')) > 1:
             warn('More than 1 recipe was output by "git status --porcelain '
-                 'meta-ros{0}-{1}/generated-recipes/*/{2}_*.bb": "{3}"'
-                 .format(
-                     yoctoRecipe._get_ros_version(rosdistro.name),
-                     rosdistro.name,
-                     recipe,
-                     existing))
+                 '{0}": "{1}"'
+                 .format(prefix, existing))
         if existing.split()[0] != 'D':
             err('Unexpected output from "git status --porcelain '
-                'meta-ros{0}-{1}/generated-recipes/*/{2}_*.bb": "{3}"'
-                .format(
-                    yoctoRecipe._get_ros_version(rosdistro.name),
-                    rosdistro.name,
-                    recipe,
-                    existing))
+                '{0}": "{1}"'
+                .format(prefix, existing))
 
         existing = existing.split()[1]
     else:
@@ -87,12 +81,8 @@ def regenerate_pkg(
             if len(existing) > 1:
                 err('More than 1 recipe was output by "git status '
                     '--porcelain '
-                    'meta-ros{0}-{1}/generated-recipes/*/{2}_*.bb": "{3}"'
-                    .format(
-                        yoctoRecipe._get_ros_version(rosdistro.name),
-                        rosdistro.name,
-                        recipe,
-                        existing))
+                    '{0}": "{1}"'
+                    .format(prefix, existing))
             existing = existing[0]
 
     previous_version = None
@@ -127,20 +117,22 @@ def regenerate_pkg(
         yoctoRecipe.not_generated_recipes.add(pkg)
         return None, [], None
     make_dir(
-        "{0}/meta-ros{1}-{2}/generated-recipes/{3}".format(
+        "{0}/meta-ros{1}-{2}/{3}/{4}".format(
             repo_dir,
             yoctoRecipe._get_ros_version(rosdistro.name),
             rosdistro.name,
+            recipes_dir,
             component_name
         )
     )
     success_msg = 'Successfully generated recipe for package'
     ok('{0} \'{1}\'.'.format(success_msg, pkg))
-    recipe_file_name = '{0}/meta-ros{1}-{2}/generated-recipes/{3}/' \
-        '{4}_{5}.bb'.format(
+    recipe_file_name = '{0}/meta-ros{1}-{2}/{3}/{4}/' \
+        '{5}_{6}.bb'.format(
             repo_dir,
             yoctoRecipe._get_ros_version(rosdistro.name),
             rosdistro.name,
+            recipes_dir,
             component_name,
             recipe,
             version

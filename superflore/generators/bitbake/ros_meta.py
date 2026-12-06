@@ -29,19 +29,20 @@ class RosMeta(object):
             info('Creating new branch {0}...'.format(self.branch_name))
             self.repo.create_branch(self.branch_name)
 
-    def clean_ros_recipe_dirs(self, distro):
+    def clean_ros_recipe_dirs(self, distro, yocto_release=None):
         # superflore-change-summary.txt is no longer being generated since:
         # https://github.com/ros-infrastructure/superflore/pull/273
         # but remove it here to make sure it gets deleted when new distro
         # release is being generated
-        files = 'meta-ros{0}-{1}/generated-recipes '\
+        files = 'meta-ros{0}-{1}/{2} '\
                 'meta-ros{0}-{1}/conf/ros-distro/include/{1}/generated '\
                 'meta-ros{0}-{1}/files/{1}/generated/'\
                 'newer-platform-components.list '\
                 'meta-ros{0}-{1}/files/{1}/generated/rosdep-resolve.yaml '\
                 'meta-ros{0}-{1}/files/{1}/generated/'\
                 'superflore-change-summary.txt '.format(
-                    yoctoRecipe._get_ros_version(distro), distro)
+                    yoctoRecipe._get_ros_version(distro), distro,
+                    yoctoRecipe.get_recipes_dir(yocto_release))
         info(
             'Cleaning up:\n{0}'
             .format(files))
@@ -64,10 +65,11 @@ class RosMeta(object):
     def get_file_revision_logs(self, *file_path):
         return self.repo.git.log('--oneline', '--', *file_path)
 
-    def add_generated_files(self, distro):
+    def add_generated_files(self, distro, yocto_release=None):
         info('Adding changes...')
-        self.repo.git.add('meta-ros{0}-{1}/generated-recipes'.format(
-            yoctoRecipe._get_ros_version(distro), distro))
+        self.repo.git.add('meta-ros{0}-{1}/{2}'.format(
+            yoctoRecipe._get_ros_version(distro), distro,
+            yoctoRecipe.get_recipes_dir(yocto_release)))
         self.repo.git.add('meta-ros{0}-{1}/conf/ros-distro/include/{1}/'
                           'generated/*.inc'.format(
                               yoctoRecipe._get_ros_version(distro), distro))
